@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080b0e" />
+    <link rel="preload" as="image" href="/renders/dormitory-render.webp" fetchpriority="high" />
+    <meta name="description" content="An interactive portfolio inside a Squid Game-inspired dormitory." />
+    <title>Dormitory 01 — Interactive Portfolio</title>
+  </head>
+  <body>
+    <main id="experience" aria-label="Interactive dormitory portfolio">
+      <canvas id="scene-canvas" aria-label="Drag to orbit the dormitory, or click the display to view the portfolio"></canvas>
+
+      <section id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+        <img id="hero-still" class="hero-still" src="/renders/dormitory-render.webp" alt="The player dormitory, rendered in Blender Cycles" decoding="async" fetchpriority="high" />
+        <div class="loading-overlay">
+          <span class="brand-symbol" aria-hidden="true"></span>
+          <span id="loading-status">Preparing dormitory…</span>
+        </div>
+      </section>
+
+      <section id="error-screen" class="error-screen" role="alert" hidden>
+        <p class="eyebrow">ENVIRONMENT UNAVAILABLE</p>
+        <h1>The dormitory could not be loaded.</h1>
+        <p id="error-message">Check that the model and its lightmaps are available, then reload the page.</p>
+        <button id="retry-button" class="quiet-button" type="button">Retry</button>
+      </section>
+
+      <header class="topline" aria-hidden="true">
+        <div class="brand-lockup"><span class="brand-symbol"></span><span>FIELD NOTES / CREATIVE TECHNOLOGY</span></div>
+        <div class="status-lockup"><span class="status-dot"></span><span id="view-mode">LIVE ENVIRONMENT</span></div>
+      </header>
+
+      <footer class="bottomline" aria-hidden="true">
+        <span id="interaction-hint">DRAG TO ORBIT · SCROLL TO ZOOM · CLICK THE DISPLAY</span>
+        <span class="coordinate-label">SEOUL / 37°33′ N 126°58′ E</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,107 @@
+@font-face {
+  font-family: 'DM Mono';
+  src: url('./fonts/dm-mono.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: 'DM Mono', monospace;
+  --background: #0e1417;
+  --void: #080b0e;
+  --paper: #e8ece8;
+  --pink: #f04c85;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { background: var(--void); color: var(--paper); }
+/* The page starts as the darkness of the hall; the dormitory appears first and
+   the facility around it is lit up once the live scene takes over. */
+#experience {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--void);
+}
+#scene-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+}
+.is-live #scene-canvas { opacity: 1; }
+
+.topline, .bottomline {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 23px 34px;
+  pointer-events: none;
+  color: rgba(232, 236, 232, .78);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+.topline { top: 0; }
+.bottomline { bottom: 0; }
+.brand-lockup, .status-lockup { display: flex; align-items: center; gap: 10px; }
+.brand-symbol { width: 9px; height: 9px; flex: none; border: 1px solid var(--pink); border-radius: 50%; }
+.status-dot { width: 5px; height: 5px; flex: none; background: #9dc6b8; border-radius: 50%; }
+.coordinate-label { color: rgba(232,236,236,.45); }
+
+.loading-screen, .error-screen {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+}
+.loading-screen { background: transparent; transition: opacity .6s ease, visibility .6s ease; }
+.loading-screen.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+/* Positioned in script to the exact frame the live camera uses. */
+.hero-still {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
+  transform: translateY(14px) scale(.985);
+  transform-origin: 50% 60%;
+  transition: opacity 1.2s cubic-bezier(.22, .7, .2, 1), transform 1.4s cubic-bezier(.22, .7, .2, 1);
+  user-select: none;
+  pointer-events: none;
+}
+.is-still-ready .hero-still { opacity: 1; transform: none; }
+.loading-overlay { transition: opacity .4s ease; }
+.is-live .loading-overlay { opacity: 0; }
+.loading-overlay { position: absolute; bottom: 28px; left: 34px; display: flex; align-items: center; gap: 12px; color: rgba(232,236,232,.72); font-size: 10px; letter-spacing: .1em; }
+.error-screen { padding: 24px; text-align: center; background: var(--background); }
+.error-screen h1 { margin: 18px 0 8px; font-size: clamp(24px, 4vw, 38px); font-weight: 500; }
+.error-screen p:not(.eyebrow) { max-width: 430px; color: rgba(232,236,232,.68); font: 14px/1.7 Arial, sans-serif; }
+.eyebrow { color: #9dc6b8; font-size: 10px; letter-spacing: .15em; }
+.quiet-button { min-height: 44px; margin-top: 16px; padding: 0 16px; border: 1px solid rgba(232,236,232,.4); border-radius: 3px; background: transparent; color: var(--paper); font: inherit; letter-spacing: .1em; cursor: pointer; }
+.quiet-button:hover, .quiet-button:focus-visible { border-color: var(--pink); }
+[hidden] { display: none !important; }
+
+@media (max-width: 700px) {
+  .topline, .bottomline { padding: 15px 17px; font-size: 9px; letter-spacing: .055em; }
+  .brand-lockup, .status-lockup { gap: 6px; }
+  .coordinate-label { display: none; }
+  .loading-overlay { left: 17px; bottom: 18px; font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
