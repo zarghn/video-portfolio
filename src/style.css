@@ -105,3 +105,13 @@ body { background: var(--void); color: var(--paper); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+/* Intro loader */
+.loading-screen { background: var(--void); }
+.loading-screen .loading-overlay { position: static; flex-direction: column; gap: 26px; font-size: 11px; }
+.loader { width: 112px; height: 112px; fill: none; stroke: var(--pink); stroke-width: 5; stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px var(--pink)); animation: loader-spin 2.4s linear infinite; }
+@keyframes loader-spin { to { transform: rotate(360deg); } }
+/* The photo and contact card come in together once the intro is over. */
+body:has(.loading-screen:not([hidden]):not(.is-leaving)) :is(#player, #contact) { opacity: 0; pointer-events: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .loader { animation: none; } }

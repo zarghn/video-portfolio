@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#080b0e" />
-    <link rel="preload" as="image" href="/renders/dormitory-render.webp" fetchpriority="high" />
     <meta name="description" content="An interactive portfolio inside a Squid Game-inspired dormitory." />
     <title>Squid Game</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='28' height='22' rx='6' fill='%23ff2d7a'/%3E%3Cpath d='M13 11v10l9-5z' fill='white'/%3E%3C/svg%3E" />
@@ -14,9 +13,12 @@
       <canvas id="scene-canvas" aria-label="Drag to orbit the dormitory, or click the display to view the portfolio"></canvas>
 
       <section id="loading-screen" class="loading-screen" role="status" aria-live="polite">
-        <img id="hero-still" class="hero-still" src="/renders/dormitory-render.webp" alt="The player dormitory, rendered in Blender Cycles" decoding="async" fetchpriority="high" />
         <div class="loading-overlay">
-          <span class="brand-symbol" aria-hidden="true"></span>
+          <svg class="loader" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="22" r="13"/>
+            <path d="M93 66 108 94H78Z"/>
+            <path d="M15 68h24v24H15Z"/>
+          </svg>
           <span id="loading-status">Preparing dormitory…</span>
         </div>
       </section>
