@@ -68,62 +68,43 @@ export async function createViewer(canvasElement, onProgress) {
   // "CLICK TO PLAY": a flat label on the monitor face, parallel to the screen, shown until the first open.
   // "CLICK TO PLAY" on the monitor: a bigger label with a light sweep, grain and a
   // pulsing frame, so it reads as something to press. Redrawn at ~12 fps while visible.
-  const HINT_W = 1024, HINT_H = 256;
+  const HINT_W = 1024, HINT_H = 160;
   const hintCanvas = document.createElement('canvas');
   hintCanvas.width = HINT_W; hintCanvas.height = HINT_H;
   const hintCtx = hintCanvas.getContext('2d');
   const hintTexture = new THREE.CanvasTexture(hintCanvas);
   hintTexture.colorSpace = THREE.SRGBColorSpace;
   const hintLabel = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 0.65),
+    new THREE.PlaneGeometry(2.56, 0.4),
     new THREE.MeshBasicMaterial({ map: hintTexture, transparent: true, depthWrite: false, toneMapped: false }),
   );
   hintLabel.name = 'PortfolioClickHint';
   // In front of the monitor face (display sits at +0.031).
-  hintLabel.position.set(displayCenter.x, displayCenter.y - 0.78, displayCenter.z + 0.04);
+  hintLabel.position.set(displayCenter.x, displayCenter.y + 1.9, displayCenter.z + 0.2);
   hintLabel.renderOrder = 3;
   scene.add(hintLabel);
   let hintLast = 0;
 
   function drawHint(now) {
     const g = hintCtx;
-    const t = now / 1000;
+    const pulse = 0.5 + 0.5 * Math.sin(now / 420);
     g.clearRect(0, 0, HINT_W, HINT_H);
-    g.fillStyle = 'rgba(8, 10, 14, 0.72)';
-    g.fillRect(0, 0, HINT_W, HINT_H);
-    // light sweep moving across
-    const sweepX = ((t * 260) % (HINT_W + 400)) - 200;
-    const grad = g.createLinearGradient(sweepX - 160, 0, sweepX + 160, 0);
-    grad.addColorStop(0, 'rgba(255, 45, 122, 0)');
-    grad.addColorStop(0.5, 'rgba(255, 45, 122, 0.28)');
-    grad.addColorStop(1, 'rgba(255, 45, 122, 0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, HINT_W, HINT_H);
-    // grain
-    for (let i = 0; i < 260; i++) {
-      g.fillStyle = `rgba(239, 232, 214, ${Math.random() * 0.12})`;
-      g.fillRect(Math.random() * HINT_W, Math.random() * HINT_H, 2, 2);
-    }
-    // pulsing frame
-    g.strokeStyle = `rgba(239, 232, 214, ${0.6 + 0.4 * Math.sin(t * 3)})`;
-    g.lineWidth = 6;
-    g.strokeRect(10, 10, HINT_W - 20, HINT_H - 20);
-    // pink corner ticks
-    g.strokeStyle = '#ff2d7a';
-    for (const [x, y, dx, dy] of [[10, 10, 1, 1], [HINT_W - 10, 10, -1, 1], [10, HINT_H - 10, 1, -1], [HINT_W - 10, HINT_H - 10, -1, -1]]) {
-      g.beginPath(); g.moveTo(x, y + dy * 46); g.lineTo(x, y); g.lineTo(x + dx * 46, y); g.stroke();
-    }
-    // recording dot + text
-    g.fillStyle = `rgba(255, 45, 122, ${0.5 + 0.5 * Math.sin(t * 6)})`;
-    g.beginPath(); g.arc(96, HINT_H / 2, 14, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#efe8d6';
-    g.font = '600 96px monospace';
-    g.textAlign = 'left';
+    g.beginPath();
+    g.roundRect(8, 8, HINT_W - 16, HINT_H - 16, (HINT_H - 16) / 2);
+    g.fillStyle = 'rgba(11, 13, 16, 0.94)';
+    g.fill();
+    g.strokeStyle = `rgba(255, 45, 122, ${0.7 + 0.3 * pulse})`;
+    g.lineWidth = 8;
+    g.stroke();
+    g.fillStyle = '#ff2d7a';
+    g.beginPath(); g.arc(94, HINT_H / 2, 50, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.moveTo(78, 54); g.lineTo(78, 106); g.lineTo(122, 80); g.fill();
+    g.fillStyle = '#f4efe2';
+    g.font = "600 82px 'DM Mono', monospace";
+    g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText('CLICK TO PLAY', 140, HINT_H / 2 + 6);
-    g.font = '500 30px monospace';
-    g.fillStyle = 'rgba(239, 232, 214, 0.7)';
-    g.fillText('▶  OPEN THE REEL', 142, HINT_H / 2 + 84);
+    g.fillText('CLICK TO PLAY', (HINT_W + 130) / 2, HINT_H / 2 + 4, HINT_W - 230);
     hintTexture.needsUpdate = true;
   }
 
@@ -131,6 +112,7 @@ export async function createViewer(canvasElement, onProgress) {
     hintLabel.visible = !(viewProgress > 0 || portfolio.isHintDone());
     const contactEl = document.getElementById('contact');
     if (contactEl) contactEl.classList.toggle('is-away', viewProgress > 0.02);
+    document.getElementById('player')?.classList.toggle('is-away', viewProgress > 0.02);
     if (hintLabel.visible && now - hintLast > 80) {
       hintLast = now;
       drawHint(now);
@@ -171,7 +153,9 @@ export async function createViewer(canvasElement, onProgress) {
     const { clientWidth: width, clientHeight: height } = canvasElement;
     if (!width || !height) return;
     resizeCamera(camera, width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    // Sharp on phones (up to 2.5x), capped at about 4.5M pixels on large screens.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5, Math.max(1, Math.sqrt(4.5e6 / (width * height)))));
+    hintLabel.scale.setScalar(width < 700 ? 1.35 : 1);
     renderer.setSize(width, height, false);
     world.resize(width, height, renderer.getPixelRatio());
     if (viewProgress > 0) frameMonitor(viewProgress);
@@ -270,6 +254,8 @@ export async function createViewer(canvasElement, onProgress) {
       return raycaster.intersectObject(display, true)[0];
     }
     raycaster.setFromCamera(pointer, camera);
+    const onHint = hintLabel.visible && raycaster.intersectObject(hintLabel)[0];
+    if (onHint) return onHint;
     // Nearest surface first, so a bunk in front of the TV blocks the click.
     const first = raycaster.intersectObject(loaded.environment, true)[0];
     return first && televisionMeshes.has(first.object) ? first : undefined;
@@ -320,6 +306,8 @@ export async function createViewer(canvasElement, onProgress) {
     hoverEvent = event;
   }
 
+  const touchDevice = window.matchMedia('(pointer: coarse)').matches;
+  let lastDraw = 0;
   function render() {
     if (controls.enabled) controls.update();
     // The camera's move to the monitor leaves the render's angle far behind, and the
@@ -332,7 +320,8 @@ export async function createViewer(canvasElement, onProgress) {
     const activeCamera = viewProgress > 0 ? monitorCamera : camera;
     activeCamera.updateMatrixWorld();
     world.update();
-    const changed = forceRender || transitioning || world.animating
+    const idleTick = world.animating && (!touchDevice || performance.now() - lastDraw > 30);
+    const changed = forceRender || transitioning || idleTick
       || !lastView.equals(activeCamera.matrixWorld)
       || !lastProjection.equals(activeCamera.projectionMatrix);
     if (changed) {
@@ -344,6 +333,7 @@ export async function createViewer(canvasElement, onProgress) {
       lastView.copy(activeCamera.matrixWorld);
       lastProjection.copy(activeCamera.projectionMatrix);
       forceRender = false;
+      lastDraw = performance.now();
     }
     updateHint(performance.now());
     frame = requestAnimationFrame(render);

@@ -69,7 +69,7 @@ export function heroLayout(viewportWidth, viewportHeight) {
   // The dormitory stays the centrepiece but leaves room for the hall around
   // it: about 70% of the frame height on wide screens.
   const narrow = viewportWidth < 700;
-  const widthShare = narrow ? 0.94 : 0.8;
+  const widthShare = narrow ? 1.04 : 0.8;
   const heightShare = narrow ? 0.62 : 0.7;
   const scale = Math.min(
     (viewportWidth * widthShare) / RENDER_VIEW.width,

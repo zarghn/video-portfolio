@@ -44,7 +44,42 @@ export function mountContact() {
     #contact a.row:hover, #contact a.row:focus-visible { background: rgba(255,45,122,.12); outline: none; }
     #contact a.row:hover .arrow { transform: translateX(4px); }
     #contact a.row:hover .chip { background: #ff2d7a; color: #0b0d10; }
-    @media (max-width: 640px) { #contact { right: 12px; left: 12px; width: auto; bottom: 44px; } }
+    #player {
+      position: fixed; left: 22px; bottom: 48px; z-index: 20; width: 140px; aspect-ratio: 1; pointer-events: none;
+      animation: contact-in .8s cubic-bezier(.2,.7,.2,1) backwards;
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    #player.is-away { opacity: 0; transform: translateX(-30px); }
+    #player img { display: block; width: 100%; height: 100%; }
+    #player svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+      fill: none; stroke: #ff5c9c; stroke-width: 1.6;
+      filter: drop-shadow(0 0 3px #ff2d7a) drop-shadow(0 0 10px #ff2d7a);
+      animation: halo-flicker 3.2s linear infinite; }
+    @keyframes halo-flicker {
+      0%, 18%, 22%, 25%, 57%, 100% { opacity: 1; }
+      20%, 24% { opacity: .2; }
+      55% { opacity: .45; }
+    }
+    @media (max-width: 700px) { #player { left: 14px; top: 46px; bottom: auto; width: 92px; } }
+    @media (max-height: 500px) { #player { width: 96px; } }
+    @media (prefers-reduced-motion: reduce) { #player, #player svg { animation: none; } }
+    @media (max-width: 640px) {
+      #contact { right: 12px; left: 12px; width: auto; bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
+      #contact .top { padding: 7px 12px; }
+      #contact a.row { padding: 7px 12px; }
+    }
+    @media (min-width: 900px) and (min-height: 501px) {
+      #player { bottom: 48px; width: 168px; }
+      #contact { bottom: 48px; width: 290px; height: 168px; display: flex; flex-direction: column; }
+      #contact .top { padding: 7px 12px; }
+      #contact .list { flex: 1; display: grid; grid-template-rows: repeat(3, 1fr); padding: 0; }
+      #contact a.row { grid-template-columns: 30px 1fr 12px; gap: 10px; padding: 0 12px; min-height: 0; }
+      #contact .chip { height: 26px; font-size: 11px; }
+      #contact .txt { gap: 0; }
+      #contact .label { font-size: 8.5px; letter-spacing: .16em; white-space: nowrap; }
+      #contact .value { font-size: 10.5px; letter-spacing: 0; white-space: nowrap; }
+      #contact .arrow { font-size: 12px; }
+    }
   `;
   document.head.appendChild(style);
 
@@ -98,4 +133,10 @@ export function mountContact() {
   }
   panel.appendChild(list);
   document.body.appendChild(panel);
+
+  const player = document.createElement('div');
+  player.id = 'player';
+  player.innerHTML = '<img src="/player-067.webp" alt="Player 067" width="360" height="360">'
+    + '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 .6 99.4 50 50 99.4 .6 50Z"/></svg>';
+  document.body.appendChild(player);
 }
