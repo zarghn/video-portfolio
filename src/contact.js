@@ -1,5 +1,4 @@
-// Contact panel, styled as a Squid Game player card: always visible on the page,
-// and it slides away while the monitor is open. Edit the values below to change it.
+
 export const CONTACT = {
   email: 'Zahraghorbanian204@gmail.com',
   youtube: 'https://www.youtube.com/@ZahraQorbany',
