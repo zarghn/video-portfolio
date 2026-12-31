@@ -2,7 +2,7 @@
 // and it slides away while the monitor is open. Edit the values below to change it.
 export const CONTACT = {
   email: 'Zahraghorbanian204@gmail.com',
-  youtube: 'https://youtu.be/SnxZs91btm0',
+  youtube: 'https://www.youtube.com/@ZahraQorbany',
   phone: '+989058104747',
 };
 
